@@ -1,0 +1,211 @@
+:root {
+  --bg-color: #FFF5F7;          /* Very light pink / almost white */
+  --nav-color: #F8CAD4;         /* Pastel Pink */
+  --banner-color: #8C5383;      /* Pinkish-Violet */
+  --btn-primary: #D65A84;       /* Pink ~40% darker than nav */
+  --btn-hover: #BF436E;
+  --text-dark: #4A3E4E;
+  --card-bg: #FFFFFF;
+  --border-color: #F0D3DC;
+  --credit-color: #2E8540;
+  --debit-color: #D9383A;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-dark);
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+/* Mobile Screen Wrapper */
+.app-container {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--bg-color);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 15px rgba(0,0,0,0.05);
+  position: relative;
+}
+
+/* Logo Banner & Header */
+.top-header {
+  background-color: var(--banner-color);
+  color: white;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand-title {
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.5px;
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  background-color: #FFFFFF;
+  color: var(--btn-primary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  cursor: pointer;
+  border: 2px solid #FFFFFF;
+  text-decoration: none;
+}
+
+/* Navigation Tabs */
+.tab-nav {
+  display: flex;
+  background-color: var(--nav-color);
+}
+
+.tab-nav button {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 12px;
+  font-weight: 600;
+  color: var(--text-dark);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+}
+
+.tab-nav button.active {
+  border-bottom: 3px solid var(--banner-color);
+  color: var(--banner-color);
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Content Area */
+.content {
+  padding: 20px 16px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Cards & Forms */
+.card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border-color);
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.form-group input, .form-group select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: #FFF;
+  font-size: 0.95rem;
+}
+
+.form-group input:focus, .form-group select:focus {
+  outline: 2px solid var(--nav-color);
+}
+
+/* Buttons */
+.btn-primary {
+  width: 100%;
+  padding: 12px;
+  background-color: var(--btn-primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-primary:active {
+  background-color: var(--btn-hover);
+}
+
+.text-link {
+  display: block;
+  text-align: center;
+  margin-top: 14px;
+  color: var(--banner-color);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+/* Dashboard Statistics */
+.balance-display {
+  text-align: center;
+  padding: 24px 0;
+}
+
+.balance-title {
+  font-size: 0.9rem;
+  color: #777;
+  text-transform: uppercase;
+}
+
+.balance-amount {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-top: 6px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.stat-box {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+
+.stat-box.credit .val { color: var(--credit-color); font-weight: bold; font-size: 1.1rem; }
+.stat-box.debit .val { color: var(--debit-color); font-weight: bold; font-size: 1.1rem; }
+
+/* History List */
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.history-item:last-child {
+  border-bottom: none;
+}

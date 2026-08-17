@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - NuFinTrack</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="top-header">
+      <span class="brand-title">🐾 NuFinTrack</span>
+      <a href="account.html" class="avatar" id="avatarInitial">U</a>
+    </header>
+
+    <nav class="tab-nav">
+      <button id="tabDash" class="active" onclick="switchTab('dashboard')">Dashboard</button>
+      <button id="tabAction" onclick="switchTab('ctdt')">Ct / Dt</button>
+      <button id="tabHist" onclick="switchTab('history')">History</button>
+    </nav>
+
+    <main class="content">
+      <!-- Section 1: Dashboard -->
+      <section id="view-dashboard">
+        <p style="font-size: 0.95rem; margin-bottom: 12px;">Welcome, <strong id="userName">User</strong></p>
+        
+        <div class="card balance-display">
+          <div class="balance-title">Current Account Balance</div>
+          <div class="balance-amount" id="mainBalance">Nu 0.00</div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box credit">
+            <div style="font-size: 0.8rem; color: #666; margin-bottom: 4px;">Month Credits</div>
+            <div class="val" id="monthCredits">+Nu 0.00</div>
+          </div>
+          <div class="stat-box debit">
+            <div style="font-size: 0.8rem; color: #666; margin-bottom: 4px;">Month Debits</div>
+            <div class="val" id="monthDebits">-Nu 0.00</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Ct / Dt Actions -->
+      <section id="view-ctdt" style="display: none;">
+        <div class="card">
+          <h3 style="margin-bottom: 14px; color: var(--banner-color);">Record Transaction</h3>
+          <form id="txForm">
+            <div class="form-group">
+              <label for="txType">Type</label>
+              <select id="txType" required>
+                <option value="Credit">Credit (Income +)</option>
+                <option value="Debit">Debit (Expense -)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="txAmount">Amount</label>
+              <input type="number" id="txAmount" step="0.01" required placeholder="0.00">
+            </div>
+
+            <div class="form-group">
+              <label for="txDesc">Description (Optional)</label>
+              <input type="text" id="txDesc" placeholder="e.g., Salary, Groceries">
+            </div>
+
+            <button type="submit" class="btn-primary" style="margin-top: 8px;">Confirm Action</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Section 3: History -->
+      <section id="view-history" style="display: none;">
+        <div class="card" style="padding: 10px 14px;">
+          <h3 style="margin: 8px 0 14px; color: var(--banner-color);">Transaction Log</h3>
+          <div id="historyList">
+            <p style="text-align: center; color: #999; padding: 12px 0;">No transactions yet.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem('nu_user') || 'null');
+    if (!user) window.location.href = 'index.html';
+
+    // Populate user info
+    document.getElementById('userName').textContent = user.name;
+    document.getElementById('avatarInitial').textContent = user.name ? user.name[0].toUpperCase() : 'U';
+
+    function switchTab(tab) {
+      document.getElementById('view-dashboard').style.display = tab === 'dashboard' ? 'block' : 'none';
+      document.getElementById('view-ctdt').style.display = tab === 'ctdt' ? 'block' : 'none';
+      document.getElementById('view-history').style.display = tab === 'history' ? 'block' : 'none';
+
+      document.getElementById('tabDash').className = tab === 'dashboard' ? 'active' : '';
+      document.getElementById('tabAction').className = tab === 'ctdt' ? 'active' : '';
+      document.getElementById('tabHist').className = tab === 'history' ? 'active' : '';
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(`/netlify/functions/transactions?userId=${user.id}`);
+        const data = await res.json();
+        
+        if (res.ok) {
+          const stats = data.stats || {};
+          document.getElementById('mainBalance').textContent = `$${parseFloat(stats.balance || 0).toFixed(2)}`;
+          document.getElementById('monthCredits').textContent = `+$${parseFloat(stats.month_credits || 0).toFixed(2)}`;
+          document.getElementById('monthDebits').textContent = `-$${parseFloat(stats.month_debits || 0).toFixed(2)}`;
+
+          const list = document.getElementById('historyList');
+          if (data.history && data.history.length > 0) {
+            list.innerHTML = data.history.map(item => `
+              <div class="history-item">
+                <div>
+                  <strong>${item.description || item.type}</strong>
+                  <div style="font-size: 0.75rem; color: #888;">${new Date(item.created_at).toLocaleDateString()}</div>
+                </div>
+                <div style="font-weight: bold; color: ${item.type === 'Credit' ? 'var(--credit-color)' : 'var(--debit-color)'};">
+                  ${item.type === 'Credit' ? '+' : '-'}$${parseFloat(item.amount).toFixed(2)}
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    document.getElementById('txForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const type = document.getElementById('txType').value;
+      const amount = document.getElementById('txAmount').value;
+      const description = document.getElementById('txDesc').value;
+
+      const res = await fetch('/netlify/functions/transactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: user.id, type, amount, description })
+      });
+
+      if (res.ok) {
+        document.getElementById('txForm').reset();
+        await loadData();
+        switchTab('dashboard');
+      } else {
+        alert('Failed to record transaction');
+      }
+    });
+
+    loadData();
+  </script>
+</body>
+</html>

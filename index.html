@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - NuFinTrack</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="top-header">
+      <span class="brand-title">🐾 NuFinTrack</span>
+    </header>
+
+    <div class="content" style="display: flex; flex-direction: column; justify-content: center;">
+      <div class="card">
+        <h2 style="text-align: center; margin-bottom: 20px; color: var(--banner-color);">Login</h2>
+        
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" required placeholder="user@example.com">
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" required placeholder="••••••••">
+          </div>
+
+          <button type="submit" class="btn-primary" style="margin-top: 10px;">Login</button>
+        </form>
+
+        <a href="signup.html" class="text-link">Don't have an account? Create Acc.</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  const loginForm = document.getElementById('loginForm');
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault(); // Stop default browser GET/POST submission
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    try {
+      const res = await fetch('/.netlify/functions/auth', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          action: 'login',
+          email: email,
+          password: password
+        })
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        // Store session and redirect to dashboard
+        localStorage.setItem('nu_user', JSON.stringify(data));
+        window.location.href = 'dashboard.html';
+      } else {
+        alert(data.error || 'Login failed');
+      }
+    } catch (err) {
+      console.error('Login error:', err);
+      alert('Error during login: ' + err.message);
+    }
+  });
+</script>
+</body>
+</html>

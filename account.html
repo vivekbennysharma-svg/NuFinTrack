@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account - NuFinTrack</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="top-header">
+      <span class="brand-title">🐾 NuFinTrack</span>
+      <a href="dashboard.html" style="color: white; text-decoration: none; font-size: 0.9rem;">← Back</a>
+    </header>
+
+    <div class="content">
+      <div class="card" style="text-align: center;">
+        <div class="avatar" id="accAvatar" style="margin: 10px auto 16px; width: 64px; height: 64px; font-size: 1.6rem; border: 3px solid var(--banner-color);">U</div>
+        <h3 id="accName" style="margin-bottom: 6px;">Name</h3>
+        <p id="accEmail" style="color: #666; font-size: 0.9rem; margin-bottom: 4px;">email@example.com</p>
+        <p id="accDob" style="color: #888; font-size: 0.85rem; margin-bottom: 24px;">DOB: YYYY-MM-DD</p>
+
+        <button onclick="logout()" class="btn-primary" style="background-color: var(--debit-color);">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem('nu_user') || 'null');
+    if (!user) window.location.href = 'index.html';
+
+    document.getElementById('accName').textContent = user.name;
+    document.getElementById('accEmail').textContent = user.email;
+    document.getElementById('accDob').textContent = `DOB: ${user.dob ? user.dob.split('T')[0] : 'N/A'}`;
+    document.getElementById('accAvatar').textContent = user.name ? user.name[0].toUpperCase() : 'U';
+
+    function logout() {
+      localStorage.removeItem('nu_user');
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>

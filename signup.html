@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - NuFinTrack</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="top-header">
+      <span class="brand-title">🐾 NuFinTrack</span>
+    </header>
+
+    <div class="content">
+      <div class="card">
+        <h2 style="text-align: center; margin-bottom: 20px; color: var(--banner-color);">Sign Up</h2>
+        
+        <form id="signupForm">
+          <div class="form-group">
+            <label for="name">Name</label>
+            <input type="text" id="name" required placeholder="Full Name">
+          </div>
+
+          <div class="form-group">
+            <label for="dob">Date of Birth</label>
+            <input type="date" id="dob" required>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" required placeholder="user@example.com">
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" required placeholder="••••••••">
+          </div>
+
+          <div class="form-group">
+            <label for="confirm_password">Confirm Password</label>
+            <input type="password" id="confirm_password" required placeholder="••••••••">
+          </div>
+
+          <button type="submit" class="btn-primary" style="margin-top: 10px;">Sign Up</button>
+        </form>
+
+        <a href="index.html" class="text-link">Already have an account? Login</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value;
+      const dob = document.getElementById('dob').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirm_password').value;
+
+      if (password !== confirmPassword) {
+        alert("Passwords do not match");
+        return;
+      }
+
+      try {
+        const res = await fetch('/netlify/functions/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'signup', name, dob, email, password })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          localStorage.setItem('nu_user', JSON.stringify(data));
+          window.location.href = 'dashboard.html';
+        } else {
+          alert(data.error || 'Sign up failed');
+        }
+      } catch (err) {
+        console.error("Full Auth Error:", err);
+  alert("Error: " + err.message);
+      }
+    });
+  </script>
+</body>
+</html>
