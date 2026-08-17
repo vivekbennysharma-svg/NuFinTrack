@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import sql from './db.js';
+import { sql } from './db.js';
 import bcrypt from 'bcryptjs';
 
 export const handler = async (event, context) => {
