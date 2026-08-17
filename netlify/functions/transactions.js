@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import sql from './db.js';
+import { sql } from './db.js';
 
 export const handler = async (event, context) => {
   const method = event.httpMethod;
