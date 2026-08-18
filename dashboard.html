@@ -101,7 +101,7 @@
 
     async function loadData() {
       try {
-        const res = await fetch(`/netlify/functions/transactions?userId=${user.id}`);
+        const res = await fetch(`/.netlify/functions/transactions?userId=${user.id}`);
         const data = await res.json();
         
         if (res.ok) {
@@ -136,7 +136,7 @@
       const amount = document.getElementById('txAmount').value;
       const description = document.getElementById('txDesc').value;
 
-      const res = await fetch('/netlify/functions/transactions', {
+      const res = await fetch('/.netlify/functions/transactions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: user.id, type, amount, description })
